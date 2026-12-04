@@ -236,6 +236,7 @@ export interface EarningsTimeframeSummary {
 
 export interface EarningsSummary {
   today: EarningsTimeframeSummary;
+  yesterday: EarningsTimeframeSummary;
   week: EarningsTimeframeSummary;
   month: EarningsTimeframeSummary;
 }
@@ -1096,6 +1097,31 @@ export function summarizeEarningsPeriod(
   }, { grossProfit: 0, netProfit: 0, pendingEarnings: 0, txCount: 0 });
 }
 
+export function buildEarningsSummary(
+  dailyProfits: DailyProfitItem[],
+  referenceDate = new Date(),
+): EarningsSummary {
+  const todayStart = new Date(
+    referenceDate.getFullYear(),
+    referenceDate.getMonth(),
+    referenceDate.getDate(),
+  );
+  const yesterdayStart = new Date(todayStart);
+  yesterdayStart.setDate(yesterdayStart.getDate() - 1);
+  const tomorrow = new Date(todayStart);
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  const weekStart = new Date(todayStart);
+  weekStart.setDate(weekStart.getDate() - ((weekStart.getDay() + 6) % 7));
+  const monthStart = new Date(referenceDate.getFullYear(), referenceDate.getMonth(), 1);
+
+  return {
+    today: summarizeEarningsPeriod(dailyProfits, todayStart, tomorrow),
+    yesterday: summarizeEarningsPeriod(dailyProfits, yesterdayStart, todayStart),
+    week: summarizeEarningsPeriod(dailyProfits, weekStart, tomorrow),
+    month: summarizeEarningsPeriod(dailyProfits, monthStart, tomorrow),
+  };
+}
+
 const hydrateWebDb = (parsed: any) => ({
   customers: parsed?.customers || defaultWebDb.customers,
   transactions: parsed?.transactions || defaultWebDb.transactions,
@@ -1365,22 +1391,8 @@ const getDashboardMetrics = (
     });
   }
 
-  const today = new Date();
-  const todayStart = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-  const tomorrow = new Date(todayStart);
-  tomorrow.setDate(tomorrow.getDate() + 1);
-  const weekStart = new Date(todayStart);
-  weekStart.setDate(weekStart.getDate() - ((weekStart.getDay() + 6) % 7));
-  const monthStart = new Date(today.getFullYear(), today.getMonth(), 1);
-  const todaySummary = summarizeEarningsPeriod(dailyProfits, todayStart, tomorrow);
-  const weekSummary = summarizeEarningsPeriod(dailyProfits, weekStart, tomorrow);
-  const monthSummary = summarizeEarningsPeriod(dailyProfits, monthStart, tomorrow);
-
-  const earningsSummary: EarningsSummary = {
-    today: todaySummary,
-    week: weekSummary,
-    month: monthSummary,
-  };
+  const earningsSummary = buildEarningsSummary(dailyProfits, now);
+  const todaySummary = earningsSummary.today;
 
   const todayTransactionsCount = transactionAggregate.todayTransactionsCount;
   const debtAddedToday = transactionAggregate.debtAddedToday;
@@ -2451,21 +2463,8 @@ export function useDbQueries() {
           });
         }
 
-        const todayStart = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-        const tomorrow = new Date(todayStart);
-        tomorrow.setDate(tomorrow.getDate() + 1);
-        const weekStart = new Date(todayStart);
-        weekStart.setDate(weekStart.getDate() - ((weekStart.getDay() + 6) % 7));
-        const monthStart = new Date(today.getFullYear(), today.getMonth(), 1);
-        const todaySummary = summarizeEarningsPeriod(dailyProfits, todayStart, tomorrow);
-        const weekSummary = summarizeEarningsPeriod(dailyProfits, weekStart, tomorrow);
-        const monthSummary = summarizeEarningsPeriod(dailyProfits, monthStart, tomorrow);
-
-        const earningsSummary: EarningsSummary = {
-          today: todaySummary,
-          week: weekSummary,
-          month: monthSummary,
-        };
+        const earningsSummary = buildEarningsSummary(dailyProfits, today);
+        const todaySummary = earningsSummary.today;
 
         const customerNameById = new Map<number, string>(
           debtSnapshot.debtors.map((debtor) => [debtor.id, debtor.name])

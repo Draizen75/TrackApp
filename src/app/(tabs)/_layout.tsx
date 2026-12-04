@@ -12,12 +12,12 @@ import {
 import { useEffect, useState } from 'react';
 import { Keyboard, Platform, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ledgerColors as C } from '@/theme/ledger';
+import { isDesktopLayout, ledgerColors as C, ledgerTypography as T } from '@/theme/ledger';
 
 export default function TabsLayout() {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
-  const isDesktopWeb = Platform.OS === 'web' && width >= 1024;
+  const isDesktopWeb = isDesktopLayout(width, Platform.OS);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [isKeyboardVisible, setIsKeyboardVisible] = useState(false);
 
@@ -54,7 +54,7 @@ export default function TabsLayout() {
               }}
               onLongPress={() => navigation.emit({ type: 'tabLongPress', target: route.key })}
               style={{
-                minHeight: isDesktopWeb ? 48 : 58,
+                minHeight: isDesktopWeb ? 48 : 60,
                 flexDirection: isDesktopWeb && !isSidebarCollapsed ? 'row' : 'column',
                 alignItems: 'center',
                 justifyContent: isDesktopWeb && !isSidebarCollapsed ? 'flex-start' : 'center',
@@ -68,7 +68,7 @@ export default function TabsLayout() {
             >
               {icon}
               {(!isDesktopWeb || !isSidebarCollapsed) && (
-                <Text numberOfLines={1} style={{ color, fontSize: isDesktopWeb ? 13 : 9, fontWeight: focused ? '800' : '600', textAlign: 'center' }}>{label}</Text>
+                <Text numberOfLines={1} style={{ color, fontSize: isDesktopWeb ? 13 : T.caption, fontWeight: focused ? '800' : '600', textAlign: 'center' }}>{label}</Text>
               )}
             </TouchableOpacity>
           );
@@ -124,8 +124,8 @@ export default function TabsLayout() {
           <View style={{ flex: 1, paddingTop: 8 }}>{items}</View>
           {!isSidebarCollapsed && (
             <View style={{ marginTop: 'auto', paddingHorizontal: 10, paddingVertical: 18, borderTopWidth: 1, borderTopColor: C.border }}>
-              <Text style={{ color: C.text3, fontSize: 10, fontWeight: '700', letterSpacing: 1 }}>PERSONAL LEDGER</Text>
-              <Text style={{ color: C.text3, fontSize: 10, marginTop: 5 }}>Obsidian & Gold</Text>
+              <Text style={{ color: C.text3, fontSize: T.caption, fontWeight: '700', letterSpacing: 1 }}>PERSONAL LEDGER</Text>
+              <Text style={{ color: C.text3, fontSize: T.caption, marginTop: 5 }}>Obsidian & Gold</Text>
             </View>
           )}
         </View>
@@ -181,7 +181,7 @@ export default function TabsLayout() {
               textAlign: 'left',
             }
           : {
-              fontSize: 9,
+              fontSize: T.caption,
               fontWeight: '700',
               marginTop: 1,
               letterSpacing: 0.1,

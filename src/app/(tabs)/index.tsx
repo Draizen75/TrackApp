@@ -27,7 +27,7 @@ import {
 import { useMemo, useState } from 'react';
 import { Alert, Modal, Platform, ScrollView, Text, TextInput, TouchableOpacity, View, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { ledgerColors as C, ledgerRadius, ledgerTypography, ledgerSpacing, ledgerElevation } from '@/theme/ledger';
+import { ledgerColors as C, ledgerRadius, ledgerTypography, ledgerSpacing, ledgerElevation, getResponsiveLayout, getTransactionTypeTheme } from '@/theme/ledger';
 import { LedgerEmptyState, LedgerErrorState, LedgerLoadingState } from '@/components/ledger-state';
 import { LedgerMetricCard } from '@/components/ledger-metric-card';
 
@@ -36,7 +36,7 @@ export default function DashboardScreen() {
   const router = useRouter();
   const isScreenFocused = useScreenFocus();
   const { width: viewportWidth } = useWindowDimensions();
-  const isDesktopWeb = Platform.OS === 'web' && viewportWidth >= 1024;
+  const { isDesktopWeb } = getResponsiveLayout(viewportWidth, Platform.OS);
 
   // Interactive Chart & Earnings Summary State
   const [timeframe, setTimeframe] = useState<'7d' | '14d' | '30d' | 'custom'>('7d');
@@ -128,17 +128,18 @@ export default function DashboardScreen() {
   const recentTransactions = data.recentTransactions.slice(0, 5);
 
   const getTxTypeBadge = (type: Transaction['type']) => {
+    const theme = getTransactionTypeTheme(type);
     switch (type) {
       case 'CASH_IN':
-        return { icon: <ArrowUpRight size={14} color={C.info} />, bg: C.infoDim, text: C.info, label: 'Cash In' };
+        return { icon: <ArrowUpRight size={14} color={theme.text} />, ...theme };
       case 'CASH_OUT':
-        return { icon: <ArrowDownLeft size={14} color={C.accent} />, bg: C.accentDim, text: C.accent, label: 'Cash Out' };
+        return { icon: <ArrowDownLeft size={14} color={theme.text} />, ...theme };
       case 'E_LOAD':
-        return { icon: <Smartphone size={14} color={C.accent} />, bg: C.accentDim, text: C.accent, label: 'E-Load' };
+        return { icon: <Smartphone size={14} color={theme.text} />, ...theme };
       case 'TV_LOAD':
-        return { icon: <Tv size={14} color={C.info} />, bg: C.infoDim, text: C.info, label: 'TV Load' };
+        return { icon: <Tv size={14} color={theme.text} />, ...theme };
       case 'DEBT_PAYMENT':
-        return { icon: <Coins size={14} color={C.warning} />, bg: 'rgba(215,173,100,0.14)', text: C.warning, label: 'Debt Pay' };
+        return { icon: <Coins size={14} color={theme.text} />, ...theme };
     }
   };
 
@@ -346,58 +347,45 @@ export default function DashboardScreen() {
 
           {/* Compact summary rows keep the earnings hierarchy calm and scannable. */}
           <View style={{ flexDirection: isDesktopWeb ? 'row' : 'column', flexWrap: isDesktopWeb ? 'wrap' : 'nowrap', gap: isDesktopWeb ? 12 : 0 }}>
-            {/* Today */}
-            <View style={{ ...SUMMARY_ROW_STYLE, width: isDesktopWeb ? '31%' : '100%', borderBottomWidth: isDesktopWeb ? 0 : 1, borderRightWidth: isDesktopWeb ? 1 : 0, borderRightColor: C.border, paddingHorizontal: isDesktopWeb ? 12 : 0 }}>
-              <View>
-                <Text style={{ color: C.text3, fontSize: 10, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 1 }}>Today</Text>
-                <Text style={{ color: C.text1, fontSize: 16, fontWeight: '800', marginTop: 2 }}>
-                  ₱{(data.earningsSummary?.today?.netProfit ?? 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                </Text>
-                <Text style={{ color: C.warning, fontSize: 10, fontWeight: '700', marginTop: 2 }}>
-                  ₱{(data.earningsSummary?.today?.pendingEarnings ?? 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} pending fees
-                </Text>
-              </View>
-              <View style={{ alignItems: 'flex-end' }}>
-                <Text style={{ color: C.accent, fontSize: 11, fontWeight: '700' }}>
-                  {(data.earningsSummary?.today?.txCount ?? 0)} Tx Logs
-                </Text>
-              </View>
-            </View>
-
-            <View style={SUMMARY_ROW_STYLE}>
-              <View>
-                <Text style={{ color: C.text3, fontSize: 10, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 1 }}>Week to Date</Text>
-                <Text style={{ color: C.text1, fontSize: 16, fontWeight: '800', marginTop: 2 }}>
-                  ₱{(data.earningsSummary?.week?.netProfit ?? 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                </Text>
-                <Text style={{ color: C.warning, fontSize: 10, fontWeight: '700', marginTop: 2 }}>
-                  ₱{(data.earningsSummary?.week?.pendingEarnings ?? 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} pending fees
-                </Text>
-              </View>
-              <View style={{ alignItems: 'flex-end' }}>
-                <Text style={{ color: C.accent, fontSize: 11, fontWeight: '700' }}>
-                  {(data.earningsSummary?.week?.txCount ?? 0)} Tx Logs
-                </Text>
-              </View>
-            </View>
-
-            <View style={{ ...SUMMARY_ROW_STYLE, width: isDesktopWeb ? '31%' : '100%', borderBottomWidth: 0, borderRightWidth: 0, paddingHorizontal: isDesktopWeb ? 12 : 0 }}>
-              <View>
-                <Text style={{ color: C.text3, fontSize: 10, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 1 }}>Month to Date</Text>
-                <Text style={{ color: C.accent, fontSize: 16, fontWeight: '800', marginTop: 2 }}>
-                  ₱{(data.earningsSummary?.month?.netProfit ?? 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                </Text>
-                <Text style={{ color: C.warning, fontSize: 10, fontWeight: '700', marginTop: 2 }}>
-                  ₱{(data.earningsSummary?.month?.pendingEarnings ?? 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} pending fees
-                </Text>
-              </View>
-              <View style={{ alignItems: 'flex-end' }}>
-                <Text style={{ color: C.accent, fontSize: 11, fontWeight: '700' }}>
-                  {(data.earningsSummary?.month?.txCount ?? 0)} Tx Logs
-                </Text>
-              </View>
-            </View>
-
+            {([
+              { key: 'today', label: 'Today', isAccent: false },
+              { key: 'yesterday', label: 'Yesterday', isAccent: false },
+              { key: 'week', label: 'Week to Date', isAccent: false },
+              { key: 'month', label: 'Month to Date', isAccent: true },
+            ] as const).map((period, idx, arr) => {
+              const summary = data.earningsSummary?.[period.key];
+              const isLast = idx === arr.length - 1;
+              return (
+                <View
+                  key={period.key}
+                  style={{
+                    ...SUMMARY_ROW_STYLE,
+                    width: isDesktopWeb ? '23.5%' : '100%',
+                    borderBottomWidth: isDesktopWeb || isLast ? 0 : 1,
+                    borderRightWidth: isDesktopWeb && !isLast ? 1 : 0,
+                    borderRightColor: C.border,
+                    paddingHorizontal: isDesktopWeb ? 12 : 0,
+                  }}
+                >
+                  <View>
+                    <Text style={{ color: C.text3, fontSize: ledgerTypography.caption, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 1 }}>
+                      {period.label}
+                    </Text>
+                    <Text style={{ color: period.isAccent ? C.accent : C.text1, fontSize: 16, fontWeight: '800', marginTop: 2, fontVariant: ['tabular-nums'] }}>
+                      ₱{(summary?.netProfit ?? 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                    </Text>
+                    <Text style={{ color: C.warning, fontSize: ledgerTypography.caption, fontWeight: '700', marginTop: 2 }}>
+                      ₱{(summary?.pendingEarnings ?? 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} pending fees
+                    </Text>
+                  </View>
+                  <View style={{ alignItems: 'flex-end' }}>
+                    <Text style={{ color: C.accent, fontSize: ledgerTypography.caption, fontWeight: '700' }}>
+                      {summary?.txCount ?? 0} Tx Logs
+                    </Text>
+                  </View>
+                </View>
+              );
+            })}
           </View>
         </View>
 
@@ -477,12 +465,18 @@ export default function DashboardScreen() {
 
           {/* Scrollable Bar Chart */}
           <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-            <View style={{ flexDirection: 'row', alignItems: 'flex-end', height: 110, paddingTop: 10, gap: activeDailyProfits.length > 14 ? 8 : 12, minWidth: '100%' }}>
+            <View style={{ flexDirection: 'row', alignItems: 'flex-end', height: 120, paddingTop: 12, gap: activeDailyProfits.length > 14 ? 8 : 10, minWidth: '100%' }}>
               {activeDailyProfits.map((day, idx) => {
                 const dayProfit = day.netProfit;
                 const heightPct = Math.min((dayProfit / maxDailyEarnings) * 100, 100);
                 const isSelected = selectedDayInfo?.dateKey === day.dateKey;
                 const isToday = idx === activeDailyProfits.length - 1;
+                const availableChartWidth = Math.max(280, Math.min(viewportWidth, 1440) - (isDesktopWeb ? 300 : 48));
+                const barGap = activeDailyProfits.length > 14 ? 8 : 10;
+                const barCount = Math.max(activeDailyProfits.length, 1);
+                const barWidth = activeDailyProfits.length > 14
+                  ? 34
+                  : Math.max(32, Math.floor((availableChartWidth - barGap * (barCount - 1)) / barCount));
 
                 return (
                   <TouchableOpacity
@@ -495,10 +489,10 @@ export default function DashboardScreen() {
                       setShowSelectedDayTransactions(false);
                     }}
                     activeOpacity={0.7}
-                    style={{ alignItems: 'center', width: activeDailyProfits.length > 14 ? 28 : (280 / Math.max(activeDailyProfits.length, 1)) }}
+                    style={{ alignItems: 'center', width: barWidth }}
                   >
                     {dayProfit > 0 && (
-                      <Text style={{ color: isSelected ? C.accent : isToday ? C.accent : C.text3, fontSize: 8, fontWeight: '800', marginBottom: 4 }}>
+                      <Text numberOfLines={1} style={{ color: isSelected ? C.accent : isToday ? C.accent : C.text3, fontSize: 10, fontWeight: '700', marginBottom: 4, fontVariant: ['tabular-nums'] }}>
                         ₱{dayProfit.toFixed(0)}
                       </Text>
                     )}
@@ -513,7 +507,7 @@ export default function DashboardScreen() {
                         borderColor: isSelected ? '#ffffff' : isToday ? C.accent : C.border,
                       }}
                     />
-                    <Text style={{ color: isSelected ? C.accent : C.text3, fontSize: 8, marginTop: 6, textAlign: 'center', fontWeight: isSelected ? '800' : '500' }} numberOfLines={1}>
+                    <Text style={{ color: isSelected ? C.accent : C.text3, fontSize: 10, marginTop: 6, textAlign: 'center', fontWeight: isSelected ? '700' : '500' }} numberOfLines={1}>
                       {day.date.split(',')[0] || day.date}
                     </Text>
                   </TouchableOpacity>

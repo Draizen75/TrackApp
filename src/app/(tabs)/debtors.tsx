@@ -22,7 +22,7 @@ import * as SMS from 'expo-sms';
 import * as Clipboard from 'expo-clipboard';
 import * as Haptics from 'expo-haptics';
 import { GestureHandlerRootView, Swipeable } from 'react-native-gesture-handler';
-import { ledgerColors as C, ledgerRadius, ledgerSpacing } from '@/theme/ledger';
+import { isDesktopLayout, ledgerColors as C, ledgerRadius, ledgerSpacing, ledgerTabularStyle, ledgerTypography as T } from '@/theme/ledger';
 import { LedgerEmptyState, LedgerErrorState, LedgerLoadingState } from '@/components/ledger-state';
 import { getDebtorPaymentLabel, isPaymentWithinDays } from '@/utils/debtor-payment-label';
 import { useScreenFocus } from '@/hooks/useScreenFocus';
@@ -35,7 +35,7 @@ export default function DebtorsScreen() {
   const isScreenFocused = useScreenFocus();
   const insets = useSafeAreaInsets();
   const { width: viewportWidth } = useWindowDimensions();
-  const isDesktopWeb = Platform.OS === 'web' && viewportWidth >= 1024;
+  const isDesktopWeb = isDesktopLayout(viewportWidth, Platform.OS);
   const router = useRouter();
   const { settleDebtId } = useLocalSearchParams<{ settleDebtId?: string }>();
   const { useDebtors, useDebtLedgerSummary, useDebtTransactionsForCustomer, useDebtTransactionById, useSettleDebt, useWallets, useDeleteCustomer, useDeleteTransaction, useUpdateCustomerMeta } = useDbQueries();
@@ -706,36 +706,36 @@ export default function DebtorsScreen() {
               </View>
 
               <View style={{ alignItems: 'flex-end' }}>
-                <Text style={{ color: C.text1, fontSize: 16, fontWeight: '900' }}>
+                <Text style={{ color: C.text1, fontSize: 16, fontWeight: '900', ...ledgerTabularStyle }}>
                   ₱{debtor.balance.toLocaleString('en-US', { minimumFractionDigits: 2 })}
                 </Text>
-                <Text style={{ color: C.text3, fontSize: 10, textAlign: 'right' }}>outstanding</Text>
+                <Text style={{ color: C.text3, fontSize: T.caption, textAlign: 'right' }}>outstanding</Text>
               </View>
             </View>
 
-            <View style={{ flexDirection: 'row', justifyContent: 'flex-end', gap: 5, marginTop: 12 }}>
+            <View style={{ flexDirection: 'row', justifyContent: 'flex-end', gap: 8, marginTop: 12 }}>
               <TouchableOpacity
                 onPress={() => openDebtEntry(debtor)}
-                style={{ backgroundColor: C.surface2, paddingHorizontal: 10, paddingVertical: 8, borderRadius: 12, borderWidth: 1, borderColor: C.border, flexDirection: 'row', alignItems: 'center', gap: 4 }}
+                style={{ minHeight: 40, backgroundColor: C.surface2, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 12, borderWidth: 1, borderColor: C.border, flexDirection: 'row', alignItems: 'center', gap: 5 }}
               >
-                <PlusCircle size={14} color={C.success} />
-                <Text style={{ color: C.text2, fontSize: 10, fontWeight: '700' }}>Add</Text>
+                <PlusCircle size={15} color={C.success} />
+                <Text style={{ color: C.text2, fontSize: T.caption, fontWeight: '700' }}>Add</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 onPress={() => openSettleModal(debtor)}
-                style={{ backgroundColor: C.surface2, paddingHorizontal: 10, paddingVertical: 8, borderRadius: 12, borderWidth: 1, borderColor: C.border, flexDirection: 'row', alignItems: 'center', gap: 4 }}
+                style={{ minHeight: 40, backgroundColor: C.surface2, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 12, borderWidth: 1, borderColor: C.border, flexDirection: 'row', alignItems: 'center', gap: 5 }}
               >
-                <Coins size={14} color={C.accent} />
-                <Text style={{ color: C.text2, fontSize: 10, fontWeight: '700' }}>Settle</Text>
+                <Coins size={15} color={C.accent} />
+                <Text style={{ color: C.text2, fontSize: T.caption, fontWeight: '700' }}>Settle</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 onPress={() => handleSendSMS(debtor)}
                 accessibilityRole="button"
                 accessibilityLabel={`Send payment reminder to ${debtor.name}`}
                 hitSlop={10}
-                style={{ backgroundColor: C.surface2, padding: 8, borderRadius: 12, borderWidth: 1, borderColor: C.border }}
+                style={{ minHeight: 40, minWidth: 40, backgroundColor: C.surface2, padding: 8, borderRadius: 12, borderWidth: 1, borderColor: C.border, alignItems: 'center', justifyContent: 'center' }}
               >
-                <MessageSquare size={14} color="#6fa3d8" />
+                <MessageSquare size={15} color="#6fa3d8" />
               </TouchableOpacity>
             </View>
           </View>

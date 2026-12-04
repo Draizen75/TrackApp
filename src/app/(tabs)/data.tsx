@@ -21,7 +21,7 @@ import {
 import React, { useState, useMemo, useEffect } from 'react';
 import { Alert, Keyboard, KeyboardAvoidingView, Modal, ScrollView, Text, TextInput, TouchableOpacity, View, Platform, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { ledgerColors as C } from '@/theme/ledger';
+import { isDesktopLayout, ledgerColors as C, ledgerTypography as T } from '@/theme/ledger';
 import { useScreenFocus } from '@/hooks/useScreenFocus';
 
 // ─── Obsidian & Gold Design ────────────────────────────────────────────────────
@@ -93,7 +93,7 @@ export default function DataScreen() {
   const { showToast } = useToast();
   const isScreenFocused = useScreenFocus();
   const { width: viewportWidth } = useWindowDimensions();
-  const isDesktopWeb = Platform.OS === 'web' && viewportWidth >= 1024;
+  const isDesktopWeb = isDesktopLayout(viewportWidth, Platform.OS);
   const {
     useDashboardData,
     useUpdateWalletBalance,
@@ -796,15 +796,15 @@ export default function DataScreen() {
           </View>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingTop: 16 }}>
             <View style={{ alignItems: 'center', flex: 1 }}>
-              <Text style={{ color: C.text3, fontSize: 9, fontWeight: '700', letterSpacing: 0.8, textTransform: 'uppercase', marginBottom: 6 }}>Transactions</Text>
+              <Text style={{ color: C.text3, fontSize: T.caption, fontWeight: '700', letterSpacing: 0.8, textTransform: 'uppercase', marginBottom: 6 }}>Transactions</Text>
               <Text style={{ color: C.text1, fontSize: 16, fontWeight: '900' }}>{dashboardDataResult ? dashboardDataResult.transactionCount : '—'}</Text>
             </View>
             <View style={{ alignItems: 'center', flex: 1, borderLeftWidth: 1, borderRightWidth: 1, borderColor: C.border }}>
-              <Text style={{ color: C.text3, fontSize: 9, fontWeight: '700', letterSpacing: 0.8, textTransform: 'uppercase', marginBottom: 6 }}>Wallets</Text>
+              <Text style={{ color: C.text3, fontSize: T.caption, fontWeight: '700', letterSpacing: 0.8, textTransform: 'uppercase', marginBottom: 6 }}>Wallets</Text>
               <Text style={{ color: C.text1, fontSize: 16, fontWeight: '900' }}>{wallets.length} accounts</Text>
             </View>
             <View style={{ alignItems: 'center', flex: 1 }}>
-              <Text style={{ color: C.text3, fontSize: 9, fontWeight: '700', letterSpacing: 0.8, textTransform: 'uppercase', marginBottom: 6 }}>Data Storage</Text>
+              <Text style={{ color: C.text3, fontSize: T.caption, fontWeight: '700', letterSpacing: 0.8, textTransform: 'uppercase', marginBottom: 6 }}>Data Storage</Text>
               <Text style={{ color: C.success, fontSize: 11, fontWeight: '900', textTransform: 'uppercase' }}>On Device</Text>
             </View>
           </View>
@@ -1256,7 +1256,7 @@ export default function DataScreen() {
 
               <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 12 }}>
                 <View style={{ flex: 1, height: 1, backgroundColor: C.border }} />
-                <Text style={{ color: C.text3, fontSize: 8, fontWeight: '800', textTransform: 'uppercase', paddingHorizontal: 10 }}>Or Paste JSON Raw String</Text>
+                <Text style={{ color: C.text3, fontSize: T.caption, fontWeight: '800', textTransform: 'uppercase', paddingHorizontal: 10 }}>Or Paste JSON Raw String</Text>
                 <View style={{ flex: 1, height: 1, backgroundColor: C.border }} />
               </View>
 

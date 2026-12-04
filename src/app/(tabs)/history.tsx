@@ -7,7 +7,7 @@ import { useToast } from '@/components/toast';
 import { GoldButton } from '@/components/gold-button';
 import * as Haptics from 'expo-haptics';
 import { Search, X, Trash2, Pencil, Check, Coins, ChevronRight, ChevronDown, SlidersHorizontal } from 'lucide-react-native';
-import { ledgerColors as C, ledgerRadius } from '@/theme/ledger';
+import { getTransactionTypeTheme, isDesktopLayout, ledgerColors as C, ledgerRadius, ledgerTypography as T } from '@/theme/ledger';
 import { getHistoryDateBounds, type HistoryDateRange } from '@/utils/history-date-range';
 import { useScreenFocus } from '@/hooks/useScreenFocus';
 import { getReceiptPaymentBreakdown } from '@/utils/transaction-receipt';
@@ -40,20 +40,7 @@ const transactionDateFormatter = new Intl.DateTimeFormat('en-US', {
   minute: '2-digit',
 });
 
-const getTxTypeDetails = (type: Transaction['type']) => {
-  switch (type) {
-    case 'CASH_IN':
-      return { label: 'Cash In', text: C.info, bg: C.infoDim, border: 'rgba(96,165,250,0.2)' };
-    case 'CASH_OUT':
-      return { label: 'Cash Out', text: C.success, bg: C.successDim, border: 'rgba(32,200,117,0.2)' };
-    case 'E_LOAD':
-      return { label: 'E-Load', text: C.accent, bg: C.accentDim, border: 'rgba(255,209,102,0.2)' };
-    case 'TV_LOAD':
-      return { label: 'TV Load', text: '#73b8c5', bg: C.infoDim, border: 'rgba(96,165,250,0.2)' };
-    case 'DEBT_PAYMENT':
-      return { label: 'Debt Pay', text: C.warning, bg: 'rgba(255,176,32,0.14)', border: 'rgba(255,176,32,0.2)' };
-  }
-};
+const getTxTypeDetails = (type: Transaction['type']) => getTransactionTypeTheme(type);
 
 const getWalletLabel = (channel: string) => {
   const upper = channel.toUpperCase();
@@ -249,7 +236,7 @@ export default function HistoryScreen() {
   const { showToast } = useToast();
   const isScreenFocused = useScreenFocus();
   const { width: viewportWidth } = useWindowDimensions();
-  const isDesktopWeb = Platform.OS === 'web' && viewportWidth >= 1024;
+  const isDesktopWeb = isDesktopLayout(viewportWidth, Platform.OS);
   const router = useRouter();
   const { editTxId } = useLocalSearchParams<{ editTxId?: string }>();
   const { 
@@ -339,7 +326,7 @@ export default function HistoryScreen() {
             showToast("Transaction reverted successfully.", "info");
           },
           onError: (err: any) => {
-            alert(cleanErrorMessage(err));
+            showToast(cleanErrorMessage(err), 'error');
           }
         });
       }
@@ -558,7 +545,7 @@ export default function HistoryScreen() {
               position: 'absolute',
               top: 44,
               right: 0,
-              width: 320,
+              width: Math.min(320, Math.max(260, viewportWidth - 32)),
               maxWidth: '100%',
               padding: 12,
               gap: 10,
@@ -608,7 +595,7 @@ export default function HistoryScreen() {
                 },
               ] as const).map((group) => (
                 <View key={group.title} style={{ gap: 6 }}>
-                  <Text style={{ color: C.text3, fontSize: 9, fontWeight: '700', letterSpacing: 1.1, textTransform: 'uppercase' }}>
+                  <Text style={{ color: C.text3, fontSize: T.caption, fontWeight: '700', letterSpacing: 1.1, textTransform: 'uppercase' }}>
                     {group.title}
                   </Text>
                   <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>

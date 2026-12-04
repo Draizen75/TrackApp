@@ -10,7 +10,7 @@ import { Controller, useForm, useWatch } from 'react-hook-form';
 import { Keyboard, KeyboardAvoidingView, Platform, ScrollView, Switch, Text, TextInput, TouchableOpacity, View, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import * as z from 'zod';
-import { ledgerColors as C } from '@/theme/ledger';
+import { isDesktopLayout, ledgerColors as C, ledgerTypography as T } from '@/theme/ledger';
 import { calculateSuggestedEntryFee, getEntryPreviewRows } from '@/utils/entry-preview';
 import { useScreenFocus } from '@/hooks/useScreenFocus';
 import { isValidMoneyInput } from '@/utils/strict-money';
@@ -42,7 +42,7 @@ export default function EntryScreen() {
   const router = useRouter();
   const isScreenFocused = useScreenFocus();
   const { width: viewportWidth } = useWindowDimensions();
-  const isDesktopWeb = Platform.OS === 'web' && viewportWidth >= 1024;
+  const isDesktopWeb = isDesktopLayout(viewportWidth, Platform.OS);
   const { showToast } = useToast();
   const { debtorId, debtorName } = useLocalSearchParams<{ debtorId?: string; debtorName?: string }>();
   const { useCustomers, useAddCustomer, useAddTransaction, useSettings, useWallets, useDebtors, useLatestRepeatableTransaction } = useDbQueries();
@@ -207,7 +207,7 @@ export default function EntryScreen() {
       if (data.is_debt) {
         const trimmedName = data.customerName?.trim() || '';
         if (!trimmedName) {
-          alert('Debtor name is required for credit transactions.');
+          showToast('Debtor name is required for credit transactions.', 'error');
           return;
         }
 
@@ -242,7 +242,7 @@ export default function EntryScreen() {
       showToast('Transaction logged successfully!', 'success');
 
     } catch (e: any) {
-      alert(cleanErrorMessage(e));
+      showToast(cleanErrorMessage(e), 'error');
     }
   };
 
@@ -305,7 +305,7 @@ export default function EntryScreen() {
             {/* 1. Transaction Type Toggle */}
             <View style={{ marginBottom: 20 }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
-                <Text style={{ color: C.text3, fontSize: 9, fontWeight: '700', letterSpacing: 1.5, textTransform: 'uppercase' }}>
+                <Text style={{ color: C.text3, fontSize: T.caption, fontWeight: '700', letterSpacing: 1.2, textTransform: 'uppercase' }}>
                   Transaction Type
                 </Text>
                 {lastRepeatableTransaction && (
@@ -313,10 +313,10 @@ export default function EntryScreen() {
                     onPress={repeatLastTransaction}
                     accessibilityRole="button"
                     accessibilityLabel="Repeat last transaction"
-                    style={{ flexDirection: 'row', alignItems: 'center', gap: 5, paddingVertical: 4 }}
+                    style={{ flexDirection: 'row', alignItems: 'center', gap: 5, minHeight: 36, paddingHorizontal: 6, paddingVertical: 4 }}
                   >
                     <History size={13} color={C.accent} />
-                    <Text style={{ color: C.accent, fontSize: 10, fontWeight: '800' }}>Repeat last</Text>
+                    <Text style={{ color: C.accent, fontSize: T.caption, fontWeight: '800' }}>Repeat last</Text>
                   </TouchableOpacity>
                 )}
               </View>
@@ -366,7 +366,7 @@ export default function EntryScreen() {
             <View style={{ flexDirection: 'row', gap: 12, marginBottom: 20 }}>
               <View style={{ flex: 3 }}>
                 <View style={{ height: 32, justifyContent: 'center', marginBottom: 8 }}>
-                  <Text style={{ color: C.text3, fontSize: 9, fontWeight: '700', letterSpacing: 1.5, textTransform: 'uppercase' }}>
+                  <Text style={{ color: C.text3, fontSize: T.caption, fontWeight: '700', letterSpacing: 1.2, textTransform: 'uppercase' }}>
                     Base Amount (₱)
                   </Text>
                 </View>
@@ -403,7 +403,7 @@ export default function EntryScreen() {
 
               <View style={{ flex: 2 }}>
                 <View style={{ height: 32, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8, gap: 4 }}>
-                  <Text style={{ color: C.text3, fontSize: 9, fontWeight: '700', letterSpacing: 1.1, textTransform: 'uppercase' }}>
+                  <Text style={{ color: C.text3, fontSize: T.caption, fontWeight: '700', letterSpacing: 0.9, textTransform: 'uppercase' }}>
                     Fee · {isFeeOverride ? 'Custom' : 'Suggested'}
                   </Text>
                   <TouchableOpacity
@@ -458,7 +458,7 @@ export default function EntryScreen() {
 
             {/* 3. Channel Selector */}
             <View style={{ marginBottom: 20 }}>
-              <Text style={{ color: C.text3, fontSize: 9, fontWeight: '700', letterSpacing: 1.5, textTransform: 'uppercase', marginBottom: 8 }}>
+              <Text style={{ color: C.text3, fontSize: T.caption, fontWeight: '700', letterSpacing: 1.2, textTransform: 'uppercase', marginBottom: 8 }}>
                 Channel / Wallet
               </Text>
               <Controller
@@ -485,12 +485,14 @@ export default function EntryScreen() {
                             }}
                             style={{
                               minWidth: '30%',
+                              minHeight: 44,
                               flexGrow: 1,
                               paddingVertical: 12,
-                              paddingHorizontal: 8,
+                              paddingHorizontal: 10,
                               borderRadius: 12,
                               borderWidth: 1,
                               alignItems: 'center',
+                              justifyContent: 'center',
                               backgroundColor: isActive ? C.accentDim : C.bg,
                               borderColor: isActive ? C.accent : C.border,
                             }}
@@ -510,7 +512,7 @@ export default function EntryScreen() {
 
             {/* 4. Ghost Preview Math Helper */}
             <View style={{ backgroundColor: C.bg, borderWidth: 1, borderColor: C.border, borderRadius: 16, padding: 16, marginBottom: 20 }}>
-              <Text style={{ color: C.text3, fontSize: 9, letterSpacing: 1.5, textTransform: 'uppercase', fontWeight: '700', marginBottom: 8 }}>
+              <Text style={{ color: C.text3, fontSize: T.caption, letterSpacing: 1.2, textTransform: 'uppercase', fontWeight: '700', marginBottom: 8 }}>
                 Transaction Preview
               </Text>
               {previewRows.length === 0 ? (
